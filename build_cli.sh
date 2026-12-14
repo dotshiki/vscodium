@@ -65,10 +65,15 @@ else
   export OPENSSL_INCLUDE_DIR="$( pwd )/openssl/out/${VSCODE_ARCH}-linux/include"
   export VSCODE_SYSROOT_DIR="../.build/sysroots"
 
+  USE_ZIG=no
+
   if [[ "${VSCODE_ARCH}" == "arm64" ]]; then
     VSCODE_CLI_TARGET="aarch64-unknown-linux-gnu"
 
-    if [[ "${CI_BUILD}" != "no" ]]; then
+    if command -v zig > /dev/null 2>&1 && command -v cargo-zigbuild > /dev/null 2>&1; then
+      # cargo-zigbuild sets its own linker and cross-compiler setup
+      USE_ZIG=yes
+    elif [[ "${CI_BUILD}" != "no" ]]; then
       export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
       export CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc
       export CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++
@@ -91,14 +96,31 @@ else
 
   elif [[ "${VSCODE_ARCH}" == "x64" ]]; then
     VSCODE_CLI_TARGET="x86_64-unknown-linux-gnu"
+
+    if command -v zig > /dev/null 2>&1 && command -v cargo-zigbuild > /dev/null 2>&1; then
+      USE_ZIG=yes
+    fi
   fi
 
   if [[ -n "${VSCODE_CLI_TARGET}" ]]; then
-    rustup target add "${VSCODE_CLI_TARGET}"
+    if [[ "${USE_ZIG}" == "yes" ]]; then
+      # build with a glibc 2.28 floor, the same as the native modules built
+      # against the upstream sysroots; ppc64le stays on the cross-gcc path
+      # because zig cannot link below glibc 2.34 on ppc64le
+      rustup target add "${VSCODE_CLI_TARGET}"
 
-    cargo build --release --target "${VSCODE_CLI_TARGET}" --bin=code
+      cargo zigbuild --release --target "${VSCODE_CLI_TARGET}.2.28" --bin=code
 
-    cp "target/${VSCODE_CLI_TARGET}/release/code" "../../VSCode-linux-${VSCODE_ARCH}/bin/${TUNNEL_APPLICATION_NAME}"
+      cp "target/${VSCODE_CLI_TARGET}/release/code" "../../VSCode-linux-${VSCODE_ARCH}/bin/${TUNNEL_APPLICATION_NAME}"
+
+      EXPECTED_GLIBC_VERSION="2.28" SEARCH_PATH="target/${VSCODE_CLI_TARGET}/release/code" ../../build/linux/verify_cli_glibc.sh
+    else
+      rustup target add "${VSCODE_CLI_TARGET}"
+
+      cargo build --release --target "${VSCODE_CLI_TARGET}" --bin=code
+
+      cp "target/${VSCODE_CLI_TARGET}/release/code" "../../VSCode-linux-${VSCODE_ARCH}/bin/${TUNNEL_APPLICATION_NAME}"
+    fi
   fi
 fi
 

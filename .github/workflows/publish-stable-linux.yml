@@ -142,18 +142,20 @@ jobs:
           vscode_arch: armhf
           npm_arch: arm
           image: vscodium/vscodium-linux-build-agent:focal-armhf
-        - slug: RISCV64
-          vscode_arch: riscv64
-          npm_arch: riscv64
-          image: vscodium/vscodium-linux-build-agent:focal-riscv64
-        - slug: LOONG64
-          vscode_arch: loong64
-          npm_arch: loong64
-          image: vscodium/vscodium-linux-build-agent:crimson-loong64
-        - slug: PPC64
-          vscode_arch: ppc64le
-          npm_arch: ppc64
-          image: vscodium/vscodium-linux-build-agent:focal-ppc64le
+        # RISCV64, LOONG64 and PPC64 are disabled: this fork only ships the
+        # arm32, arm64 and x64 Linux builds.
+        #- slug: RISCV64
+        #  vscode_arch: riscv64
+        #  npm_arch: riscv64
+        #  image: vscodium/vscodium-linux-build-agent:focal-riscv64
+        #- slug: LOONG64
+        #  vscode_arch: loong64
+        #  npm_arch: loong64
+        #  image: vscodium/vscodium-linux-build-agent:crimson-loong64
+        #- slug: PPC64
+        #  vscode_arch: ppc64le
+        #  npm_arch: ppc64
+        #  image: vscodium/vscodium-linux-build-agent:focal-ppc64le
     container:
       image: ${{ matrix.image }}
     env:
@@ -193,6 +195,10 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
         if: env.DISABLED != 'yes' && env.SHOULD_BUILD == 'yes'
 
+
+      - name: Install zig and cargo-zigbuild
+        run: ./build/linux/install_zig.sh
+        if: env.DISABLED != 'yes' && env.SHOULD_BUILD == 'yes'
       - name: Download vscode artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -230,7 +236,7 @@ jobs:
 
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ secrets.STRONGER_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: ./release.sh
         if: env.DISABLED != 'yes' && env.SHOULD_BUILD == 'yes'
@@ -307,7 +313,7 @@ jobs:
 
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ secrets.STRONGER_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: ./release.sh
         if: env.DISABLED != 'yes'
@@ -333,18 +339,20 @@ jobs:
         - slug: ARM32
           vscode_arch: armhf
           npm_arch: arm
-        - slug: PPC64
-          vscode_arch: ppc64le
-          npm_arch: ppc64
-        - slug: RISCV64
-          vscode_arch: riscv64
-          npm_arch: riscv64
-        - slug: LOONG64
-          vscode_arch: loong64
-          npm_arch: loong64
-        - slug: S390X
-          vscode_arch: s390x
-          npm_arch: s390x
+        # PPC64, RISCV64, LOONG64 and S390X are disabled: this fork only
+        # ships the arm32, arm64 and x64 Linux builds.
+        #- slug: PPC64
+        #  vscode_arch: ppc64le
+        #  npm_arch: ppc64
+        #- slug: RISCV64
+        #  vscode_arch: riscv64
+        #  npm_arch: riscv64
+        #- slug: LOONG64
+        #  vscode_arch: loong64
+        #  npm_arch: loong64
+        #- slug: S390X
+        #  vscode_arch: s390x
+        #  npm_arch: s390x
     env:
       BUILD_SOURCEVERSION: ${{ needs.compile.outputs.BUILD_SOURCEVERSION }}
       DISABLED: ${{ vars[format('DISABLE_STABLE_LINUX_REH_{0}', matrix.slug)] }}
@@ -411,7 +419,7 @@ jobs:
 
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ secrets.STRONGER_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: ./release.sh
         if: env.DISABLED != 'yes' && (env.SHOULD_BUILD_REH != 'no' || env.SHOULD_BUILD_REH_WEB != 'no')
@@ -490,7 +498,7 @@ jobs:
 
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ secrets.STRONGER_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: ./release.sh
         if: env.DISABLED != 'yes' && (env.SHOULD_BUILD_REH != 'no' || env.SHOULD_BUILD_REH_WEB != 'no')

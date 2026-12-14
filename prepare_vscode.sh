@@ -132,6 +132,17 @@ cat product.json
 # include common functions
 . ../utils.sh
 
+# {{{ download the locally built os-proxy-resolver tarballs
+
+# The Linux @vscodium/os-proxy-resolver packages are built with a glibc 2.28
+# floor that matches the rest of the Linux client, see
+# patches/23-osproxy-use-local-tgz.patch
+if [[ "${OS_NAME}" == "linux" ]]; then
+  ../build/linux/install_osproxy.sh "$( pwd )/osproxy"
+fi
+
+# }}}
+
 # {{{ apply patches
 
 echo "APP_NAME=\"${APP_NAME}\""

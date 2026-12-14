@@ -123,12 +123,9 @@ else
 
     export SHOULD_BUILD_APPIMAGE="no"
 
-    if [[ -z $( contains "${APP_NAME_LC}-cli-linux-armhf-${RELEASE_VERSION}.tar.gz" ) ]]; then
-      echo "Building on Linux arm because we have no CLI archive"
-      export SHOULD_BUILD="yes"
-    else
-      export SHOULD_BUILD_CLI="no"
-    fi
+    # There is no armhf CLI target in build_cli.sh, so no CLI archive can be
+    # produced for armhf; keep it disabled instead of failing prepare_assets.sh
+    export SHOULD_BUILD_CLI="no"
 
 
     if [[ "${SHOULD_BUILD}" != "yes" ]]; then

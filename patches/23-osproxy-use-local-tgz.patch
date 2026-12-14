@@ -1,0 +1,64 @@
+--- a/package.json
++++ b/package.json
+@@ -120,7 +120,7 @@
+     "@vscode/fs-copyfile": "2.0.0",
+     "@vscode/iconv-lite-umd": "0.7.1",
+     "@vscode/native-watchdog": "^1.4.6",
+-    "@vscodium/os-proxy-resolver": "0.4.0-265898",
++    "@vscodium/os-proxy-resolver": "file:./osproxy/vscodium-os-proxy-resolver-0.4.0-265898.tgz",
+     "@vscodium/policy-watcher": "1.6.0-267136",
+     "@vscode/proxy-agent": "^0.45.0",
+     "@vscode/ripgrep-universal": "^1.18.0",
+@@ -283,7 +283,9 @@
+     },
+     "koffi": "3.2.1",
+     "serialize-javascript": "^7.0.3",
+-    "yauzl": "^3.3.1"
++    "yauzl": "^3.3.1",
++    "@vscodium/os-proxy-resolver-linux-x64-gnu": "file:./osproxy/vscodium-os-proxy-resolver-linux-x64-gnu-0.4.0-265898.tgz",
++    "@vscodium/os-proxy-resolver-linux-arm64-gnu": "file:./osproxy/vscodium-os-proxy-resolver-linux-arm64-gnu-0.4.0-265898.tgz"
+   },
+   "repository": {
+     "type": "git",
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -42,7 +42,7 @@
+         "@vscode/windows-process-tree": "^0.8.0",
+         "@vscode/windows-registry": "^1.3.0",
+         "@vscodium/native-keymap": "3.3.9-260952",
+-        "@vscodium/os-proxy-resolver": "0.4.0-265898",
++        "@vscodium/os-proxy-resolver": "file:./osproxy/vscodium-os-proxy-resolver-0.4.0-265898.tgz",
+         "@vscodium/policy-watcher": "1.6.0-267136",
+         "@xterm/addon-clipboard": "^0.3.0-beta.303",
+         "@xterm/addon-image": "^0.10.0-beta.301",
+@@ -5244,7 +5244,7 @@
+     },
+     "node_modules/@vscodium/os-proxy-resolver": {
+       "version": "0.4.0-265898",
+-      "resolved": "https://registry.npmjs.org/@vscodium/os-proxy-resolver/-/os-proxy-resolver-0.4.0-265898.tgz",
++      "resolved": "file:osproxy/vscodium-os-proxy-resolver-0.4.0-265898.tgz",
+       "integrity": "sha512-n794Q8JvlKDtltXQyTEX2kbj09I4hcV3tta175ieE2zUPmqDvKiiJ46dL/gzlLJINbXq0o0hdrX+IdmB8NH2Vw==",
+       "license": "MIT",
+       "engines": {
+@@ -5309,8 +5309,8 @@
+     },
+     "node_modules/@vscodium/os-proxy-resolver-linux-arm64-gnu": {
+       "version": "0.4.0-265898",
+-      "resolved": "https://registry.npmjs.org/@vscodium/os-proxy-resolver-linux-arm64-gnu/-/os-proxy-resolver-linux-arm64-gnu-0.4.0-265898.tgz",
+-      "integrity": "sha512-f8Rr4dJ5oRFKFH6FqqCpS2VZmexfQQhlJXfhOA+0uZ2CwXURSy80Evo84PbHkNWexKeIwsgINSOs0S9/KSG6mw==",
++      "resolved": "file:osproxy/vscodium-os-proxy-resolver-linux-arm64-gnu-0.4.0-265898.tgz",
++      "integrity": "sha512-Kxzb/KugpuezL51u6QNy+4qWw6H+8v/KReXTZYXvLpxxnTRRiyZ2d2ur0waxTf7ATqrI14MpwkQz8Ey2CspXew==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -5389,8 +5389,8 @@
+     },
+     "node_modules/@vscodium/os-proxy-resolver-linux-x64-gnu": {
+       "version": "0.4.0-265898",
+-      "resolved": "https://registry.npmjs.org/@vscodium/os-proxy-resolver-linux-x64-gnu/-/os-proxy-resolver-linux-x64-gnu-0.4.0-265898.tgz",
+-      "integrity": "sha512-7s0ExWUrFbn/npY9PFYDVFEbp+EN7iHgUyIC8RMYlJ9JHEpdzLhhP1N8nnCNUOR1VVXoXtPUhk/LSlxWikIcCg==",
++      "resolved": "file:osproxy/vscodium-os-proxy-resolver-linux-x64-gnu-0.4.0-265898.tgz",
++      "integrity": "sha512-lxIGnfdQ7GBgAacfvyCF4wATL2mF30bAv/iPwCIUwY2VMulftpe/la7ISCiEI1sa5io5Qq0OU1v1YuKgFhHaow==",
+       "cpu": [
+         "x64"
+       ],

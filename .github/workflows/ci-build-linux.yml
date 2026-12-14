@@ -121,18 +121,20 @@ jobs:
           vscode_arch: armhf
           npm_arch: arm
           image: vscodium/vscodium-linux-build-agent:focal-armhf
-        - slug: RISCV64
-          vscode_arch: riscv64
-          npm_arch: riscv64
-          image: vscodium/vscodium-linux-build-agent:focal-riscv64
-        - slug: LOONG64
-          vscode_arch: loong64
-          npm_arch: loong64
-          image: vscodium/vscodium-linux-build-agent:crimson-loong64
-        - slug: PPC64
-          vscode_arch: ppc64le
-          npm_arch: ppc64
-          image: vscodium/vscodium-linux-build-agent:focal-ppc64le
+        # RISCV64, LOONG64 and PPC64 are disabled: this fork only ships the
+        # arm32, arm64 and x64 Linux builds.
+        #- slug: RISCV64
+        #  vscode_arch: riscv64
+        #  npm_arch: riscv64
+        #  image: vscodium/vscodium-linux-build-agent:focal-riscv64
+        #- slug: LOONG64
+        #  vscode_arch: loong64
+        #  npm_arch: loong64
+        #  image: vscodium/vscodium-linux-build-agent:crimson-loong64
+        #- slug: PPC64
+        #  vscode_arch: ppc64le
+        #  npm_arch: ppc64
+        #  image: vscodium/vscodium-linux-build-agent:focal-ppc64le
     container:
       image: ${{ matrix.image }}
     env:
@@ -167,6 +169,10 @@ jobs:
         if: env.DISABLED != 'yes'
 
       - uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
+        if: env.DISABLED != 'yes'
+
+      - name: Install zig and cargo-zigbuild
+        run: ./build/linux/install_zig.sh
         if: env.DISABLED != 'yes'
 
       - name: Download vscode artifact
@@ -276,18 +282,20 @@ jobs:
         - slug: ARM32
           vscode_arch: armhf
           npm_arch: arm
-        - slug: PPC64
-          vscode_arch: ppc64le
-          npm_arch: ppc64
-        - slug: RISCV64
-          vscode_arch: riscv64
-          npm_arch: riscv64
-        - slug: LOONG64
-          vscode_arch: loong64
-          npm_arch: loong64
-        - slug: S390X
-          vscode_arch: s390x
-          npm_arch: s390x
+        # PPC64, RISCV64, LOONG64 and S390X are disabled: this fork only
+        # ships the arm32, arm64 and x64 Linux builds.
+        #- slug: PPC64
+        #  vscode_arch: ppc64le
+        #  npm_arch: ppc64
+        #- slug: RISCV64
+        #  vscode_arch: riscv64
+        #  npm_arch: riscv64
+        #- slug: LOONG64
+        #  vscode_arch: loong64
+        #  npm_arch: loong64
+        #- slug: S390X
+        #  vscode_arch: s390x
+        #  npm_arch: s390x
     env:
       BUILD_SOURCEVERSION: ${{ needs.compile.outputs.BUILD_SOURCEVERSION }}
       DISABLED: ${{ vars[format('DISABLE_{0}_LINUX_REH_{1}', ((github.ref == 'refs/heads/insider' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'insider')) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
