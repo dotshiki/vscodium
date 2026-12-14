@@ -132,6 +132,11 @@ for i in {1..5}; do # try 5 times
   echo "Npm install failed $i, trying again..."
 done
 
+# `npm ci` only installs the packages matching the build host's arch, so the
+# os-proxy-resolver build for the target arch has to come from the local
+# tarball instead of the npm registry
+./build/linux/unpack_osproxy.sh "$( pwd )/osproxy"
+
 node build/azure-pipelines/distro/mixin-npm.ts
 
 # delete native files built in the `compile` step
