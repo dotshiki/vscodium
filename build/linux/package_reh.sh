@@ -26,6 +26,9 @@ export VSCODE_NODEJS_URLROOT='/download/release'
 export VSCODE_NODEJS_URLSUFFIX=''
 
 if [[ "${VSCODE_ARCH}" == "x64" ]]; then
+  # the upstream npm prebuilts (parcel/watcher, sqlite3) need more than 2.28
+  EXPECTED_GLIBC_VERSION="2.30"
+
   VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME="vscodium/vscodium-linux-build-agent:focal-devtoolset-x64"
 
   export VSCODE_SKIP_SETUPENV=1
@@ -37,6 +40,9 @@ elif [[ "${VSCODE_ARCH}" == "arm64" ]]; then
   export VSCODE_SKIP_SYSROOT=1
   export USE_GNUPP2A=1
 elif [[ "${VSCODE_ARCH}" == "armhf" ]]; then
+  # the upstream npm prebuilts (parcel/watcher, sqlite3) need more than 2.28
+  EXPECTED_GLIBC_VERSION="2.30"
+
   VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME="vscodium/vscodium-linux-build-agent:focal-devtoolset-armhf"
   NODE_VERSION="24.20.0"
 
@@ -81,7 +87,9 @@ else
   export VSCODE_SYSROOT_PREFIX
 fi
 
-EXPECTED_GLIBC_VERSION="${EXPECTED_GLIBC_VERSION:=GLIBC_VERSION}"
+# the default has to expand GLIBC_VERSION, otherwise EXPECTED_GLIBC_VERSION
+# becomes the literal string and the verification below always passes
+EXPECTED_GLIBC_VERSION="${EXPECTED_GLIBC_VERSION:=$GLIBC_VERSION}"
 VSCODE_HOST_MOUNT="$( pwd )"
 
 export VSCODE_HOST_MOUNT
